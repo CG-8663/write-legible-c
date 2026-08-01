@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "plugins": {
+    "write-legible-c": {
+      "version": "1.0.0",
+      "components": {
+        "skills": [
+          {
+            "name": "write-legible-c",
+            "description": "Apply a strict C11 and repository-legibility standard when creating, modifying, refactoring, debugging, fixing, reviewing, or presenting C code."
+          }
+        ]
+      }
+    }
+  }
+}
