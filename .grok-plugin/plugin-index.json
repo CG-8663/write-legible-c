@@ -2,7 +2,7 @@
   "version": 1,
   "plugins": {
     "write-legible-c": {
-      "version": "2.0.0",
+      "version": "2.1.0",
       "components": {
         "skills": [
           {

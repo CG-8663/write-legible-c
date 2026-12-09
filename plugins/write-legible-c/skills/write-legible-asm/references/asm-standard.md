@@ -66,9 +66,10 @@ code or executable stacks.
 - Prefer `.S` (uppercase S, C-preprocessed GAS) so assembly files `#include`
   the same C header that defines status codes, limits, and struct field
   offsets. Guard C declarations in shared headers with `#ifndef __ASSEMBLER__`.
-- Verify every struct offset shared between C and Assembly with
+- Verify every struct offset and total size shared between C and Assembly with
   `_Static_assert(offsetof(struct foo, bar) == FOO_OFF_BAR, "offset drift")`
-  on the C side.
+  and `_Static_assert(sizeof(struct foo) == FOO_SIZEOF, "padding drift")` on
+  the C side so silent compiler padding never corrupts assembly loads.
 - Put units in constant names: `VEC_LANE_BYTES`, `RING_ALIGN_MASK`,
   `ISR_STACK_BYTES`, `UART_REG_TX_OFF`.
 - Derived constants are computed by the assembler, never restated by hand.
@@ -164,6 +165,10 @@ mental-simulation puzzle into a lookup table.
   explicit bounded worklist in C, and call assembly only for the leaf kernel.
 - **Intentional fallthrough** from one labeled block into the next MUST carry
   an explicit `; fallthrough` or `// fallthrough` comment.
+- **Branchless hot paths**: Prefer conditional moves/selects (`cmovcc`/`setcc`
+  on x86-64, `csel`/`cset` on AArch64) over unpredictable data-dependent
+  branches inside inner loops. Align hot loop entry labels (`.p2align 4`)
+  and avoid excessive unrolling that evicts the decoded uop cache.
 - **No self-modifying code**, no computed jumps except through a named,
   bounds-checked `.rodata` jump table.
 
@@ -222,6 +227,13 @@ assembly returns the exact same status enum type and values.
 - Prefer RIP-relative / PC-relative addressing (`[rip + sym]` in Intel
   syntax, `sym(%rip)` in AT&T, `adrp`+`add` on AArch64) so every object file
   is Position-Independent Code (PIC/PIE) by default.
+- State endianness assumptions explicitly whenever a routine performs wide
+  loads/stores over byte arrays or wire/protocol structs, and enforce natural
+  alignment on any word accessed atomically (misaligned loads/stores on
+  RISC-V and cache-line-split accesses on x86/ARM are not atomic).
+- Guard integer division by zero and signed `INT_MIN / -1` explicitly:
+  x86-64 traps (`#DE`), whereas RISC-V `div`/`rem` silently returns `-1` or
+  `INT_MIN` without trapping.
 
 Why: one clobbered callee-saved register (`xmm6` on Win64, `d8` on AArch64,
 `x18` on macOS, or `rbx` on Linux) corrupts a caller frames away and produces
@@ -279,8 +291,14 @@ aligned SSE/AVX instructions (`movaps`/`vmovdqa`) inside libc functions like
   - Use `__asm__ volatile` (C11 strict-ISO keyword, not bare `asm`, so
     `-std=c11 -pedantic` compiles clean) whenever side effects or ordering
     matter.
+  - Prefer symbolic operand names (`%[out]`, `%[in]`) over positional `%0`/`%1`
+    so readers never count operand indices.
   - Never hardcode physical registers when constraints (`+r`, `=r`, `r`, `x`)
     can express the operand.
+- **Explicit aliasing and overflow contracts**: Mark non-overlapping output
+  and input buffers `restrict` on C prototypes (and document overlap rules in
+  the assembly contract header). Validate `count <= SIZE_MAX / elem_size` in
+  C before multiplying counts into byte offsets passed to assembly.
 - **Mandatory pure-C reference oracle**: Every computational assembly kernel
   (`foo_kernel_avx2`, `foo_kernel_neon`) MUST have a companion conforming C11
   reference implementation (`foo_kernel_ref`) behind the exact same signature
@@ -315,6 +333,9 @@ reference turns verification into automated differential testing.
     document the lane layout in the register map.
   - Remember AAPCS64 preserves only the lower 64 bits (`d8`–`d15`) of
     `v8`–`v15`; avoid `v8`–`v15` in short kernels or save/restore `d8`–`d15`.
+- **Wraparound vs. saturated arithmetic**: Explicitly state in the procedure
+  contract block whether packed integer SIMD operations wrap (`vpaddw`,
+  `add`) or saturate (`vpaddsw`/`vpaddusw`, `sqadd`/`uqadd`).
 - **Runtime CPU feature dispatch**:
   - Never execute optional ISA extensions (AVX2, FMA, AVX-512, ARMv8.2 FP16,
     NEON Crypto, SVE) without a C-level runtime probe (`cpuid`/`xgetbv`,
@@ -418,6 +439,10 @@ operands vertically, and semantic annotations vertically without visual noise.
   3. **Disassembly inspection**: spot-check `objdump -d` / `otool -tV` to
      confirm expected encoding, alignment, and absence of unintended
      relocations or literal-pool stalls.
+  4. **Debug + release parity**: run the C+Assembly test suite in both debug
+     mode (assertions enabled) and release mode (`-O2 -DNDEBUG`) to verify no
+     side effects hide inside `assert()` and optimizer reordering preserves
+     all ABI contracts.
 
 ## 15. Pre-delivery checklist
 

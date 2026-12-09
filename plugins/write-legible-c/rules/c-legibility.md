@@ -12,7 +12,10 @@ When creating, editing, refactoring, or reviewing C code (`.c` / `.h`):
   enums + `MODULE_TRY` only on non-acquiring paths, `const`, fixed-width types,
   context/outputs/inputs parameter order, assertion density on mutating leaves).
 - Run the section-16 near-miss test on existing C before accepting it as clean.
-- Compile clean under `-std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow`.
+- Compile clean under `-std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow`
+  and verify tests in both debug (assertions active) and release (`-O2 -DNDEBUG`)
+  configurations; guard `count * sizeof(T)` against `size_t` wraparound before
+  allocating or passing byte sizes across FFI boundaries.
 - If a C header is shared with Assembly (`.S`), guard C-only declarations with
-  `#ifndef __ASSEMBLER__` and assert every shared struct offset with
-  `_Static_assert(offsetof(...))`.
+  `#ifndef __ASSEMBLER__` and assert every shared struct offset and total size
+  with `_Static_assert(offsetof(...))` and `_Static_assert(sizeof(...))`.

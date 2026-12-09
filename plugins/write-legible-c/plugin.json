@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "write-legible-c",
   "displayName": "Write Legible C & Assembly",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Strict machine-legibility and ABI-safety standards for writing, refactoring, and auditing C11 and Assembly (x86-64, AArch64, SIMD, embedded).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

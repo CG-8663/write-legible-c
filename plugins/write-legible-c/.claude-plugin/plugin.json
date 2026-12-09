@@ -1,6 +1,6 @@
 {
   "name": "write-legible-c",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Strict machine-legibility and ABI-safety standards for writing, refactoring, and auditing C11 and Assembly (x86-64, AArch64, SIMD, embedded).",
   "author": {
     "name": "CG-8663 (forked from 7etsuo)"

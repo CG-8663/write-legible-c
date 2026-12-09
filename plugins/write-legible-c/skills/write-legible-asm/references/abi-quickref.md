@@ -69,7 +69,19 @@ interoperability across all supported target architectures.
 - **PIC24 stack direction**: Unlike x86 and ARM, the PIC24 stack grows toward
   **higher** addresses (`W15` increments on push, decrements on pop).
 
-## 5. C ↔ Assembly struct-offset & ABI verification pattern
+## 5. RISC-V (RV32I / RV64I) pitfalls checklist
+
+- **Reserved registers**: NEVER modify `gp` (`x3`, global pointer) or `tp`
+  (`x4`, thread pointer) in C-callable functions.
+- **Return address `ra` (`x1`)**: Caller-saved! Non-leaf functions MUST save
+  `ra` to the 16-byte-aligned stack frame on entry and restore it before `ret`.
+- **No divide-by-zero trap**: RISC-V `div`/`rem` silently returns `-1` (div
+  by 0) or `INT_MIN` (`INT_MIN / -1`) without raising an exception — check
+  divisors explicitly before dividing.
+- **Natural alignment for atomics**: Misaligned memory accesses are slow or
+  trap on embedded cores (e.g., ESP32-C3) and are never atomic.
+
+## 6. C ↔ Assembly struct-offset & ABI verification pattern
 
 Always place compile-time offset assertions in the companion `.c` file:
 
