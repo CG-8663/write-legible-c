@@ -38,6 +38,12 @@ If the workspace has a repo-root `AGENTS.md` that already embeds this standard
 (or a subset), treat repo `AGENTS.md` as higher-priority for that workspace,
 and still use this skill's full checklist for any rule the repo file omits.
 
+When the task also touches Assembly (`.s`, `.S`, `.asm`, `.inc`), inline
+assembly, SIMD kernels, or C↔Assembly FFI headers, activate the companion
+`write-legible-asm` skill (`../write-legible-asm/SKILL.md`), pair every
+assembly kernel with a conforming C11 `*_ref` oracle, and enforce shared
+struct-offset `_Static_assert` checks.
+
 ## Work in this order
 
 1. Read the applicable user instructions, `AGENTS.md` files, public headers,

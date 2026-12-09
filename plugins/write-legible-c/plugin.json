@@ -1,11 +1,32 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "write-legible-c",
-  "version": "1.0.0",
-  "description": "Strict C11 machine-legibility standard for writing, refactoring, and reviewing C code in Grok Build.",
+  "displayName": "Write Legible C & Assembly",
+  "version": "2.0.0",
+  "description": "Strict machine-legibility and ABI-safety standards for writing, refactoring, and auditing C11 and Assembly (x86-64, AArch64, SIMD, embedded).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this C module against the 18-section legible C11 standard and section-16 near-miss tests",
+    "Write an AVX2 or AArch64 NEON assembly kernel with a matching C11 reference oracle and ABI canary test",
+    "Review this C-to-Assembly FFI boundary for calling-convention, stack-alignment, and struct-offset bugs"
+  ],
   "author": {
-    "name": "7etsuo"
+    "name": "CG-8663 (forked from 7etsuo)",
+    "url": "https://github.com/CG-8663/write-legible-c"
   },
-  "homepage": "https://github.com/7etsuo/write-legible-c",
-  "keywords": ["c", "c11", "style", "agents", "legibility", "refactor"],
-  "license": "MIT"
+  "homepage": "https://github.com/CG-8663/write-legible-c",
+  "repository": "https://github.com/CG-8663/write-legible-c",
+  "license": "MIT",
+  "keywords": [
+    "c",
+    "c11",
+    "assembly",
+    "x86-64",
+    "aarch64",
+    "simd",
+    "embedded",
+    "abi",
+    "legibility",
+    "refactor"
+  ]
 }

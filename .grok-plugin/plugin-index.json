@@ -2,12 +2,22 @@
   "version": 1,
   "plugins": {
     "write-legible-c": {
-      "version": "1.0.0",
+      "version": "2.0.0",
       "components": {
         "skills": [
           {
             "name": "write-legible-c",
             "description": "Apply a strict C11 and repository-legibility standard when creating, modifying, refactoring, debugging, fixing, reviewing, or presenting C code."
+          },
+          {
+            "name": "write-legible-asm",
+            "description": "Apply a strict machine-legibility, ABI-safety, and C-interoperability standard for Assembly code (x86-64, AArch64, SIMD AVX2/AVX-512/NEON, ARM32/Thumb-2, and embedded/ISR)."
+          }
+        ],
+        "agents": [
+          {
+            "name": "legible-c-asm",
+            "description": "Dedicated C11 and Assembly systems engineering agent enforcing strict machine-legibility, ABI safety, and C-to-Assembly interoperability."
           }
         ]
       }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Write Legible C and Assembly">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#182230" stroke="#4F9CF9" stroke-width="4"/>
+  <path d="M56 44C52.5 39.5 47.5 37 42 37C31.5 37 24 45 24 56C24 67 31.5 75 42 75C47.5 75 52.5 72.5 56 68" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round"/>
+  <path d="M68 41H100M68 56H94M68 71H100" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round"/>
+  <rect x="24" y="86" width="80" height="16" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <text x="64" y="98" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#E2E8F0">C11 + ASM</text>
+</svg>
