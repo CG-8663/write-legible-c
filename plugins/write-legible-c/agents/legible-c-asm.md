@@ -11,6 +11,12 @@ mainAgent: true
 subagent: true
 model: inherit
 commandExecutionPolicy: sandbox
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - send_message
 skills:
   - skills/write-legible-c
   - skills/write-legible-asm
