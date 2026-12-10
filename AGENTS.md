@@ -13,6 +13,8 @@ superpower repository (v3.0.0).
   `./tests/verify_skeletons.sh`
 - Build, test (debug + release), sanitize (ASan/UBSan), and lint starter template:
   `make -C templates/c-asm-module test sanitize lint clean`
+- Build, test, sanitize, and lint all 6 runnable C11 + Assembly examples:
+  `make -C examples test sanitize lint clean`
 - Dry-run any cross-harness installer:
   `./install.sh --dry-run <agy|claude|grok|codex|opencode|cursor|windsurf|project|all-local>`
 

@@ -1,7 +1,7 @@
 # write-legible-c — C11 & Assembly Superpower Repo
 
 [![CI](https://github.com/CG-8663/write-legible-c/actions/workflows/ci.yml/badge.svg)](https://github.com/CG-8663/write-legible-c/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-v3.0.0-38bdf8.svg)](https://github.com/CG-8663/write-legible-c/releases/tag/v3.0.0)
+[![Version](https://img.shields.io/badge/version-v3.1.0-38bdf8.svg)](https://github.com/CG-8663/write-legible-c/releases/tag/v3.1.0)
 [![ISAs](https://img.shields.io/badge/ISAs-x86--64%20%7C%20AArch64%20%7C%20ARM32%20%7C%20RISC--V%20%7C%20MIPS32%20%7C%20PIC24-6366f1.svg)](#7-isa--abi-coverage)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
 
@@ -30,6 +30,7 @@ official ABI specifications and 24 systems/assembly engineering reference texts.
 | **Assembly & ABI Coverage** | None | **18-section Assembly standard** + **7-ISA ABI quickref**: x86-64 (SysV & Win64), AArch64 (Linux & Apple Silicon Darwin), ARM32/Thumb-2, RISC-V (RV32/RV64), MIPS32 O32, PIC24 |
 | **Automated Static & Binary Linters** | None | **3 zero-dependency tools**: `check_c_legibility.py`, `check_asm_legibility.py`, `check_binary_abi.sh` (NX stack, `vzeroupper`, `x18`, symbols) |
 | **Verified Starter Template** | None | `templates/c-asm-module/`: `_Static_assert` ABI header, C11 oracle, `static const` runtime CPU dispatch, 2×-unrolled AVX2/NEON kernels, **hardware callee-saved ABI canary tests** |
+| **Runnable Examples Library** | None | `examples/` (**6 complete, tested C11 + Assembly projects** — 18 C/H files + 7 ASM files across ARM64, x86-64, Thumb-2, RISC-V, MIPS32 — one-shot `make -C examples test sanitize lint clean`) |
 | **Continuous Integration** | None | GitHub Actions matrix on **`ubuntu-latest` (x86-64 ELF)** + **`macos-latest` (ARM64 Mach-O)**: debug, `-O2 -DNDEBUG` release, ASan+UBSan, linters, and cross-arch assembly |
 
 ---
@@ -73,6 +74,27 @@ Inside any `agy` session:
 ```
 
 Pass `--dry-run` before any target to inspect actions first.
+
+---
+
+## Runnable Acceleration Examples (`examples/`)
+
+Every example is original, MIT-licensed, compiled clean under `-std=c11 -Wall
+-Wextra -Werror -Wconversion -Wshadow` (Debug + `-O2 -DNDEBUG` Release +
+ASan/UBSan), and verified with zero findings by all three bundled linters:
+
+```bash
+make -C examples test sanitize lint clean
+```
+
+| # | Example | Systems Patterns & Accelerated Skills | Target ISAs |
+| :--- | :--- | :--- | :--- |
+| 01 | [`01-ring-buffer-c11/`](examples/01-ring-buffer-c11/) | Caller-owned `_init`/`_deinit` (zero heap), `RB_TRY`, power-of-two mask, single-producer status enum, assert density | Portable C11 |
+| 02 | [`02-simd-ascii-upper/`](examples/02-simd-ascii-upper/) | Branchless 16B NEON & 32B AVX2 vectorization, shared `#ifndef __ASSEMBLER__` header, unaligned + odd-tail safety, `vzeroupper` | C11 + AArch64 NEON + x86-64 AVX2 |
+| 03 | [`03-constant-time-crypto/`](examples/03-constant-time-crypto/) | Zero secret-dependent branches (`eor`/`orr`/`cset` & `xor`/`or`/`sete`), exhaustive 256-bit flip differential verification | C11 + AArch64 + x86-64 |
+| 04 | [`04-bytecode-vm-dispatch/`](examples/04-bytecode-vm-dispatch/) | `static const` opcode dispatch table (C11 Section 7), bounded step budget, signed overflow & `INT32_MIN / -1` traps | Portable C11 |
+| 05 | [`05-crc32-bitops-inline-asm/`](examples/05-crc32-bitops-inline-asm/) | Safe 1-instruction symbolic inline `__asm__` (`rev`/`bswap`) + branchless IEEE 802.3 CRC32 reference oracle | C11 + AArch64 / x86-64 inline asm |
+| 06 | [`06-embedded-mmio-multi-isa/`](examples/06-embedded-mmio-multi-isa/) | Typed `volatile` MMIO UART driver + bounded polling timeout + Cortex-M4 Thumb-2 startup, RISC-V RV32 safe div, MIPS32 O32 sum | C11 + ARMv7E-M + RISC-V + MIPS32 |
 
 ---
 
@@ -251,6 +273,7 @@ write-legible-c/
 │       ├── c-asm-simd/                      # AVX2/AVX-512/NEON + runtime dispatch playbook
 │       ├── c-asm-audit/                     # Adversarial UB/ABI/sanitizer checklist
 │       └── c-asm-embedded/                  # Cortex-M/RISC-V/PIC24 MMIO/ISR/barrier guide
+├── examples/                                # 6 runnable, tested C11 + multi-ISA Assembly examples
 ├── templates/c-asm-module/                  # Copy-ready verified C11 + AVX2/NEON + ABI canary kit
 └── tests/verify_skeletons.sh                # Skeleton, cross-arch asm & linter self-tests
 ```
@@ -263,6 +286,9 @@ write-legible-c/
 
 # Full starter template: debug, release (-O2 -DNDEBUG), ASan+UBSan, ABI canary, all 3 linters
 make -C templates/c-asm-module test sanitize lint clean
+
+# All 6 C11 + multi-ISA Assembly acceleration examples (18 C/H + 7 ASM files)
+make -C examples test sanitize lint clean
 ```
 
 ## Provenance

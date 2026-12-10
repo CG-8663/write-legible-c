@@ -109,7 +109,7 @@
           <text x="64" y="98" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#E2E8F0">C11 + ASM</text>
         </svg>
         <div>
-          <h1>write-legible-c <span style="color: var(--accent);">v3.0.0</span></h1>
+          <h1>write-legible-c <span style="color: var(--accent);">v3.1.0</span></h1>
           <div style="color: var(--muted); font-family: var(--mono); font-size: 0.9rem;">C11 &amp; Assembly Superpower Repo for Antigravity (agy) and Any AI Harness</div>
         </div>
       </div>
@@ -126,7 +126,8 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="https://github.com/CG-8663/write-legible-c">View on GitHub</a>
-        <a class="btn" href="https://github.com/CG-8663/write-legible-c/releases/tag/v3.0.0">Release v3.0.0</a>
+        <a class="btn" href="https://github.com/CG-8663/write-legible-c/releases/tag/v3.1.0">Release v3.1.0</a>
+        <a class="btn" href="#curriculum">6 Runnable Examples</a>
         <a class="btn" href="#examples">Explore Complex Examples</a>
         <a class="btn" href="#install">Install for Any Harness</a>
       </div>
@@ -168,6 +169,24 @@
           <p>One <code>install.sh</code> deploys cleanly to Antigravity, Claude Code, Codex, OpenCode, Grok Build, Cursor, Windsurf, or any repo's <code>.agents/</code> folder.</p>
         </div>
       </div>
+    </section>
+
+    <section id="curriculum">
+      <h2>6 Runnable C11 &amp; Assembly Acceleration Examples</h2>
+      <p style="color: var(--muted); margin-top: -8px;">Every example compiles under <code>-std=c11 -Wall -Wextra -Werror -Wconversion -Wshadow</code>, passes Debug + Release (<code>-O2 -DNDEBUG</code>) + ASan/UBSan, and passes all 3 linters via <code>make -C examples test sanitize lint clean</code>.</p>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Example</th><th>Concepts &amp; Accelerated Patterns</th><th>ISAs</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/01-ring-buffer-c11"><code>01-ring-buffer-c11</code></a></td><td>Caller-owned <code>_init</code>/<code>_deinit</code> (zero heap), <code>RB_TRY</code>, power-of-two mask, single-producer errors, assert density</td><td>Portable C11</td></tr>
+          <tr><td>02</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/02-simd-ascii-upper"><code>02-simd-ascii-upper</code></a></td><td>Branchless 16B NEON &amp; 32B AVX2 vectorization, shared <code>#ifndef __ASSEMBLER__</code> header, unaligned + odd-tail safety, <code>vzeroupper</code></td><td>C11 · AArch64 NEON · x86-64 AVX2</td></tr>
+          <tr><td>03</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/03-constant-time-crypto"><code>03-constant-time-crypto</code></a></td><td>Zero secret-dependent branches (<code>eor</code>/<code>orr</code>/<code>cset</code> &amp; <code>xor</code>/<code>or</code>/<code>sete</code>), exhaustive 256-bit flip verification</td><td>C11 · AArch64 · x86-64</td></tr>
+          <tr><td>04</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/04-bytecode-vm-dispatch"><code>04-bytecode-vm-dispatch</code></a></td><td><code>static const</code> opcode dispatch table (C11 Sec. 7), bounded step budget, signed overflow &amp; <code>INT32_MIN/-1</code> traps</td><td>Portable C11</td></tr>
+          <tr><td>05</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/05-crc32-bitops-inline-asm"><code>05-crc32-bitops-inline-asm</code></a></td><td>Safe 1-instruction symbolic inline <code>__asm__</code> (<code>rev</code>/<code>bswap</code>) + branchless IEEE 802.3 CRC32 reference oracle</td><td>C11 · AArch64 / x86-64 inline asm</td></tr>
+          <tr><td>06</td><td><a href="https://github.com/CG-8663/write-legible-c/tree/main/examples/06-embedded-mmio-multi-isa"><code>06-embedded-mmio-multi-isa</code></a></td><td>Typed <code>volatile</code> MMIO UART + bounded timeout polling + Cortex-M4 Thumb-2 startup, RISC-V RV32 safe div, MIPS32 O32 sum</td><td>C11 · ARMv7E-M · RISC-V · MIPS32</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section id="examples">
