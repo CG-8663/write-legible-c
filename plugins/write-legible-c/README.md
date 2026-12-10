@@ -18,3 +18,16 @@ cross-harness AI coding agents covering **x86-64 (SysV/Win64)**, **AArch64
   - `/c-asm-embedded` — Deterministic Cortex-M, RISC-V, and PIC24 bare-metal, MMIO, barrier & ISR patterns.
 - **2 Glob Rules**: `c-legibility` (`**/*.c, **/*.h`) and `asm-legibility` (`**/*.s, **/*.S, **/*.asm, **/*.inc`).
 - **3 Executable Linters (`scripts/`)**: `check_c_legibility.py`, `check_asm_legibility.py`, and `check_binary_abi.sh`.
+
+## Example complex workflows
+
+1. **SIMD kernel + ABI canary**: Ask `legible-c-asm` to build a 2×-unrolled
+   AVX2/NEON kernel paired with a conforming C11 `*_ref` oracle, `static const`
+   runtime CPU dispatch, `_Static_assert` struct-offset checks, and a hardware
+   callee-saved register canary test.
+2. **Adversarial diff & binary audit**: Delegate to `c-asm-auditor` to run the
+   bundled C/ASM/binary linters, ASan+UBSan, `-O2 -DNDEBUG` release parity, and
+   `otool`/`objdump` checks for `x18`, `vzeroupper`, and NX stack safety.
+3. **Bare-metal firmware bring-up**: Invoke `/c-asm-embedded` for Thumb-2
+   startup handlers, typed `volatile` MMIO accessors, bounded timeout polling,
+   and DMA memory barriers (`dsb`/`dmb`/`isb`/`fence`).

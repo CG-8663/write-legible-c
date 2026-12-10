@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>write-legible-c — C11 &amp; Assembly Superpower Repo (v3.0.0)</title>
+  <meta name="description" content="Cross-harness C11 and Assembly systems engineering agents, 5 skills, 7-ISA ABI standards, executable static/binary linters, and verified SIMD + ABI canary templates." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #162033;
+      --border: #24324a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #13213d 0%, var(--bg) 50%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .logo { width: 64px; height: 64px; flex: 0 0 64px; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.7rem); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 1.08rem; max-width: 780px; margin: 14px 0 20px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      font-family: var(--mono);
+    }
+    .badge.ok { border-color: rgba(34,197,94,.45); color: #86efac; }
+    .badge.accent { border-color: rgba(56,189,248,.45); color: #7dd3fc; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .btn.primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+    section { padding: 42px 0; border-bottom: 1px solid var(--border); }
+    h2 { margin: 0 0 18px; font-size: 1.55rem; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 10px; font-size: 1.12rem; color: #f8fafc; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card p { margin: 6px 0 0; color: var(--muted); font-size: 0.93rem; }
+    .tag {
+      display: inline-block; font-family: var(--mono); font-size: 0.75rem;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+      background: rgba(56,189,248,.12); color: var(--accent); border: 1px solid rgba(56,189,248,.3);
+    }
+    .tag.purple { background: rgba(129,140,248,.14); color: #c7d2fe; border-color: rgba(129,140,248,.35); }
+    .tag.green { background: rgba(34,197,94,.12); color: #86efac; border-color: rgba(34,197,94,.3); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    code { font-family: var(--mono); font-size: 0.86em; background: rgba(148,163,184,.14); padding: 1px 5px; border-radius: 4px; color: #f1f5f9; }
+    pre {
+      margin: 12px 0 0; padding: 16px 18px; overflow-x: auto; border-radius: 10px;
+      background: #070c17; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.83rem; line-height: 1.5; color: #dbeafe;
+    }
+    pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--surface-2); color: #fff; border-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .out-ok { color: #86efac; }
+    .out-err { color: #fca5a5; }
+    .out-dim { color: #94a3b8; }
+    footer { padding: 34px 0 48px; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="hero-top">
+        <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="C11 + ASM">
+          <rect x="12" y="12" width="104" height="104" rx="22" fill="#182230" stroke="#4F9CF9" stroke-width="4"/>
+          <path d="M56 44C52.5 39.5 47.5 37 42 37C31.5 37 24 45 24 56C24 67 31.5 75 42 75C47.5 75 52.5 72.5 56 68" fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round"/>
+          <path d="M68 41H100M68 56H94M68 71H100" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="24" y="86" width="80" height="16" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <text x="64" y="98" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#E2E8F0">C11 + ASM</text>
+        </svg>
+        <div>
+          <h1>write-legible-c <span style="color: var(--accent);">v3.0.0</span></h1>
+          <div style="color: var(--muted); font-family: var(--mono); font-size: 0.9rem;">C11 &amp; Assembly Superpower Repo for Antigravity (agy) and Any AI Harness</div>
+        </div>
+      </div>
+      <p class="sub">
+        Forked from <a href="https://github.com/7etsuo/write-legible-c">7etsuo/write-legible-c</a> and expanded with
+        <strong>2 dedicated agents</strong>, <strong>5 progressive-disclosure skills</strong>, <strong>7-ISA ABI safety</strong>,
+        <strong>3 executable C/ASM/binary linters</strong>, and a <strong>verified SIMD + hardware ABI canary starter template</strong>.
+      </p>
+      <div class="badges">
+        <span class="badge ok">&#10003; CI: Ubuntu x86-64 + macOS ARM64</span>
+        <span class="badge accent">5 Skills · 2 Agents · 2 Glob Rules</span>
+        <span class="badge">7 ISAs: x86-64 · AArch64 · ARM32 · RISC-V · MIPS32 · PIC24</span>
+        <span class="badge">MIT License</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/CG-8663/write-legible-c">View on GitHub</a>
+        <a class="btn" href="https://github.com/CG-8663/write-legible-c/releases/tag/v3.0.0">Release v3.0.0</a>
+        <a class="btn" href="#examples">Explore Complex Examples</a>
+        <a class="btn" href="#install">Install for Any Harness</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="upgrades">
+      <h2>Upgrades from Upstream (v1.0.0 &rarr; v3.0.0)</h2>
+      <div class="grid">
+        <div class="card">
+          <span class="tag purple">2 Custom Agents</span>
+          <h3>Builder + Read-Only Auditor</h3>
+          <p><code>legible-c-asm</code> builds &amp; refactors C11/Assembly; <code>c-asm-auditor</code> is tool-restricted read-only for adversarial UB, ABI, sanitizer, and disassembly audits.</p>
+        </div>
+        <div class="card">
+          <span class="tag">5 Progressive Skills</span>
+          <h3>Zero Context Bloat</h3>
+          <p><code>/write-legible-c</code>, <code>/write-legible-asm</code>, <code>/c-asm-simd</code>, <code>/c-asm-audit</code>, and <code>/c-asm-embedded</code> load only when needed.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">3 Executable Linters</span>
+          <h3>Machine-Checked Rules</h3>
+          <p>Zero-dependency <code>check_c_legibility.py</code>, <code>check_asm_legibility.py</code>, and <code>check_binary_abi.sh</code> catch leaks, <code>x18</code>, missing <code>vzeroupper</code>, and executable stacks.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Hardware ABI Canaries</span>
+          <h3>Verified Starter Template</h3>
+          <p><code>templates/c-asm-module/</code> pairs 2&times;-accumulated AVX2 &amp; NEON FMA kernels with C11 <code>*_ref</code> oracles, <code>_Static_assert</code> checks, and 18-register ABI canary harnesses.</p>
+        </div>
+        <div class="card">
+          <span class="tag purple">7 Target ISAs</span>
+          <h3>Grounded in 24 Reference Texts</h3>
+          <p>Full ABI &amp; pitfall contracts for x86-64 SysV/Win64, AArch64 Linux/Darwin, ARM32/Thumb-2, RISC-V RV32/64, MIPS32 O32, and PIC24.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">Universal Installer + CI</span>
+          <h3>Any Agent Harness</h3>
+          <p>One <code>install.sh</code> deploys cleanly to Antigravity, Claude Code, Codex, OpenCode, Grok Build, Cursor, Windsurf, or any repo's <code>.agents/</code> folder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <h2>Examples of Complex Systems Work</h2>
+      <p style="color: var(--muted); margin-top: -8px;">Switch tabs to inspect real, compiled, and tested patterns shipped inside the repository.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="ex-simd">1. Dual-Acc SIMD + Dispatch + ABI Canary</button>
+        <button class="tab-btn" data-tab="ex-audit">2. Adversarial Audit &amp; Linter Output</button>
+        <button class="tab-btn" data-tab="ex-embedded">3. Cortex-M4 Thumb-2 Startup &amp; MMIO</button>
+        <button class="tab-btn" data-tab="ex-agents">4. Two-Agent AGY Build &amp; Audit Flow</button>
+      </div>
+
+      <div id="ex-simd" class="tab-panel active">
+        <div class="card">
+          <h3>2&times;-Accumulated AArch64 NEON &amp; AVX2 FMA + Runtime Dispatch + Hardware Canary</h3>
+          <p>Shared <code>#ifndef __ASSEMBLER__</code> header verified with <code>_Static_assert(offsetof/sizeof)</code>, <code>static const</code> CPU feature dispatch table, dual FMA accumulators hiding pipeline latency, and a 176-byte AArch64 canary wrapper verifying all 18 callee-saved registers (<code>x19&ndash;x28</code>, <code>d8&ndash;d15</code>).</p>
+          <pre><code>/* src/vec_dispatch.c: runtime ISA feature selection via static const table */
+vec_status_t vec_dot_f32(float *restrict out_sum, const float *restrict a,
+                         const float *restrict b, size_t count)
+{
+    if (count &gt; SIZE_MAX / (size_t)VEC_F32_BYTES)
+        return VEC_STATUS_ERR_OVERFLOW;
+
+    vec_kernel_id_t id = vec_select_kernel();
+    assert((size_t)id &lt; (size_t)VEC_KERNEL_NUM);
+    return VEC_DOT_DISPATCH[id](out_sum, a, b, count);
+}
+
+/* src/vec_aarch64.S: inner 2x-accumulated NEON FMA loop (x18 untouched) */
+.Ldot_vec8_loop:
+    ldp     q2, q3, [x1], #(VEC_NEON_STRIDE_BYTES * 2)
+    ldp     q4, q5, [x2], #(VEC_NEON_STRIDE_BYTES * 2)
+    fmla    v0.4s, v2.4s, v4.4s             /* acc0 += a[0..3] * b[0..3] */
+    fmla    v1.4s, v3.4s, v5.4s             /* acc1 += a[4..7] * b[4..7] */
+    sub     x3, x3, #VEC_NEON_UNROLL_LANES
+    cmp     x3, #VEC_NEON_UNROLL_LANES
+    b.hs    .Ldot_vec8_loop                 /* bounded by count / 8 */</code></pre>
+          <pre><code><span class="out-dim">$ make -C templates/c-asm-module test sanitize lint clean</span>
+<span class="out-ok">PASS: vec_dot_f32 differential + ABI canary tests clean.   (debug -O0 -g)</span>
+<span class="out-ok">PASS: vec_dot_f32 differential + ABI canary tests clean.   (release -O2 -DNDEBUG)</span>
+<span class="out-ok">PASS: vec_dot_f32 differential + ABI canary tests clean.   (ASan + UBSan)</span>
+<span class="out-ok">PASS: 4 C/H file(s) clean.  |  PASS: 4 Assembly file(s) clean.</span>
+<span class="out-ok">[OK] Mach-O arm64 disassembly does not touch x18</span>
+<span class="out-ok">[OK] Mach-O x86_64 AVX/vzeroupper check clean</span></code></pre>
+        </div>
+      </div>
+
+      <div id="ex-audit" class="tab-panel">
+        <div class="card">
+          <h3>Catching Leaks, ABI Clobbers, Missing <code>vzeroupper</code>, and Unbounded Scans</h3>
+          <p>Both static linters and the binary inspector run in CI and inside <code>c-asm-auditor</code> to catch subtle defects that pass happy-path tests.</p>
+          <pre><code><span class="out-dim">$ python3 plugins/write-legible-c/scripts/check_c_legibility.py bad.c</span>
+<span class="out-err">bad.c:3: [MAJOR C-3]    Banned identifier 'tmp'</span>
+<span class="out-err">bad.c:2: [CRITICAL C-9] MODULE_TRY used inside function calling an acquiring routine (risk of resource leak)</span>
+<span class="out-err">bad.c:6: [MAJOR C-5]    Unjustified goto (decompose or justify narrow cleanup exception)</span>
+
+<span class="out-dim">$ python3 plugins/write-legible-c/scripts/check_asm_legibility.py bad_arm64.S bad_avx.S</span>
+<span class="out-err">bad_arm64.S:4: [CRITICAL ASM-7]  AArch64 platform register x18/w18 referenced (reserved on Darwin &amp; Win64)</span>
+<span class="out-err">bad_avx.S:1:   [CRITICAL ASM-10] YMM/ZMM AVX registers used without vzeroupper (AVX-&gt;SSE stall)</span>
+<span class="out-err">bad_avx.S:6:   [MAJOR ASM-14]    Missing ELF non-executable stack note (.section .note.GNU-stack,"",@progbits)</span></code></pre>
+          <pre><code>/* Section 17 conforming refactor: zero stack spills, bounded len, single-branch range check */
+.Lupper_loop:
+    movzx   eax, byte ptr [rdi]
+    lea     ecx, [eax - ASCII_LOWER_A]      /* unsigned check: c - 'a' &lt;= 25 */
+    cmp     ecx, (ASCII_LOWER_Z - ASCII_LOWER_A)
+    ja      .Lupper_next
+    sub     eax, ASCII_CASE_DELTA
+    mov     byte ptr [rdi], al
+.Lupper_next:
+    add     rdi, 1
+    sub     rsi, 1
+    jnz     .Lupper_loop                    /* statically bounded by len */</code></pre>
+        </div>
+      </div>
+
+      <div id="ex-embedded" class="tab-panel">
+        <div class="card">
+          <h3>Bare-Metal Cortex-M4 Thumb-2 Startup, Typed MMIO &amp; Bounded Polling</h3>
+          <p>Deterministic zero-heap firmware discipline from <code>/c-asm-embedded</code>: explicit <code>.thumb_func</code> interworking, bounded linker-symbol loops, typed <code>volatile</code> MMIO helpers (no C bitfields), and timeout-bounded status waits.</p>
+          <pre><code>/* startup_cm4.S: Thumb-2 .data copy and .bss zeroing with explicit .ltorg */
+    .globl Reset_Handler
+    .type Reset_Handler, %function
+    .thumb_func
+Reset_Handler:
+    ldr     r0, =_sdata
+    ldr     r1, =_edata
+    ldr     r2, =_sidata
+    b       .Lreset_copy_check
+.Lreset_copy_loop:
+    ldr     r3, [r2], #4
+    str     r3, [r0], #4
+.Lreset_copy_check:
+    cmp     r0, r1
+    blo     .Lreset_copy_loop               /* bounded by _edata - _sdata */
+
+/* uart.c: bounded hardware polling loop (never hangs forever) */
+static uart_status_t uart_wait_flag(uintptr_t reg_addr, uint32_t mask, uint32_t max_iters)
+{
+    for (uint32_t i = 0; i &lt; max_iters; i++) {
+        if ((mmio_read32(reg_addr) &amp; mask) != 0U)
+            return UART_OK;
+    }
+    return UART_ERR_TIMEOUT;
+}</code></pre>
+        </div>
+      </div>
+
+      <div id="ex-agents" class="tab-panel">
+        <div class="card">
+          <h3>Two-Agent Separation of Duties in Antigravity (<code>agy</code>)</h3>
+          <p>Run <code>legible-c-asm</code> to implement and benchmark, then invoke read-only <code>c-asm-auditor</code> to independently attack the diff and compiled binary.</p>
+          <pre><code># 1. Build a constant-time C11 + Assembly kernel with reference oracle &amp; ABI canary
+agy --agent legible-c-asm -p \
+  "Implement constant-time 32-byte compare in C11 (ct_eq_ref) and AArch64/x86-64
+   assembly with shared header, branchless XOR accumulator, and ABI canary test."
+
+# 2. Independently audit the diff and compiled binary (read-only agent)
+agy --agent c-asm-auditor -p \
+  "Audit the diff and object files for secret-dependent branches, ABI clobbers,
+   stack alignment, UB, and section-16/17 near-misses. Run all 3 linters,
+   ASan/UBSan, -O2 -DNDEBUG release tests, and disassembly inspection."</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="abis">
+      <h2>7-ISA &amp; ABI Contract Matrix</h2>
+      <table>
+        <thead>
+          <tr><th>Target / ABI</th><th>Int Args</th><th>Callee-Saved (Preserve)</th><th>Stack Align &amp; Critical Rules</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>x86-64 SysV</strong></td><td><code>rdi, rsi, rdx, rcx, r8, r9</code></td><td><code>rbx, rbp, r12&ndash;r15</code>, <code>DF=0</code></td><td>16B pre-call · <code>vzeroupper</code> after YMM/ZMM · ELF <code>.note.GNU-stack</code></td></tr>
+          <tr><td><strong>x86-64 Win64</strong></td><td><code>rcx, rdx, r8, r9</code></td><td><code>rbx, rbp, rdi, rsi, r12&ndash;r15, xmm6&ndash;xmm15</code></td><td>16B pre-call · 32B shadow space · positional <code>xmm0&ndash;3</code></td></tr>
+          <tr><td><strong>AArch64</strong> (Linux / Darwin)</td><td><code>x0&ndash;x7</code></td><td><code>x19&ndash;x28, x29, x30, d8&ndash;d15</code></td><td><strong>16B SP ALWAYS</strong> · <strong><code>x18</code> forbidden on Darwin/Win64</strong> · <code>SYM()</code> <code>_</code></td></tr>
+          <tr><td><strong>ARM32 / Thumb-2</strong></td><td><code>r0&ndash;r3</code></td><td><code>r4&ndash;r11, sp, lr, d8&ndash;d15</code></td><td>8B public call · <code>.thumb_func</code> + <code>bx lr</code> · <code>.ltorg</code> pools</td></tr>
+          <tr><td><strong>RISC-V RV32/64</strong></td><td><code>a0&ndash;a7</code></td><td><code>s0&ndash;s11, sp, fs0&ndash;fs11</code></td><td>16B · save <code>ra</code> in non-leaf · <strong><code>gp</code>/<code>tp</code> forbidden</strong> · guard non-trapping <code>div</code></td></tr>
+          <tr><td><strong>MIPS32 O32</strong></td><td><code>$a0&ndash;$a3</code></td><td><code>$s0&ndash;$s7, $fp, $sp, $gp, $f20&ndash;$f30</code></td><td>8B · 16B arg home · <strong><code>$at</code>/<code>$k0&ndash;1</code> forbidden</strong> · branch delay slot</td></tr>
+          <tr><td><strong>PIC24 / dsPIC</strong></td><td><code>W0&ndash;W7</code></td><td><code>W8&ndash;W14, W15</code></td><td>2B · stack grows <strong>UPWARD</strong> · <code>retfie</code> ISR return</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <h2>Install for Any Harness</h2>
+      <pre><code>git clone https://github.com/CG-8663/write-legible-c.git &amp;&amp; cd write-legible-c
+
+./install.sh agy                  # Google Antigravity native plugin (5 skills, 2 agents, 2 rules)
+./install.sh claude               # Claude Code (~/.claude/skills + ~/.claude/agents)
+./install.sh codex                # OpenAI Codex (~/.codex/skills + ~/.agents/skills)
+./install.sh opencode             # OpenCode (~/.config/opencode/skills + agent)
+./install.sh grok                 # Grok Build marketplace + plugin
+./install.sh cursor /path/repo    # Cursor (.cursor/rules/*.mdc + 5 skills)
+./install.sh windsurf /path/repo  # Windsurf (.windsurf/rules + universal .agents/)
+./install.sh project /path/repo   # Universal .agents/{skills,agents,rules,scripts}
+./install.sh all-local            # Auto-detect and install across all local harnesses</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      MIT License &middot; Forked from <a href="https://github.com/7etsuo/write-legible-c">7etsuo/write-legible-c</a> &middot;
+      Maintained at <a href="https://github.com/CG-8663/write-legible-c">CG-8663/write-legible-c</a>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
