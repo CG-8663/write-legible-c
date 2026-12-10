@@ -49,4 +49,4 @@ lint: test-release
 	$(SCRIPTS)/check_binary_abi.sh test_vec_release
 
 clean:
-	rm -f test_vec_debug test_vec_release test_vec_san *.o
+	rm -rf test_vec_debug test_vec_release test_vec_san *.o *.dSYM
