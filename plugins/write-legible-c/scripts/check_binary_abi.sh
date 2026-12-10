@@ -34,8 +34,8 @@ inspect_one() {
         fi
         if command -v objdump >/dev/null 2>&1; then
             local dis
-            dis="$(objdump -d "${target}" 2>/dev/null || true)"
-            if [[ "${desc}" == *"x86-64"* ]] && echo "${dis}" | grep -qiE '\b[yz]mm[0-9]+\b'; then
+            dis="$(objdump -d --no-show-raw-insn "${target}" 2>/dev/null || true)"
+            if [[ "${desc}" == *"x86-64"* ]] && echo "${dis}" | grep -qiE '(^|[,[:space:]%])[yz]mm[0-9]+\b'; then
                 if ! echo "${dis}" | grep -qi 'vzeroupper'; then
                     echo "  [CRITICAL] x86-64 disassembly uses YMM/ZMM without vzeroupper"
                     FAIL=1
