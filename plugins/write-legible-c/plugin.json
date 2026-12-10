@@ -2,13 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "write-legible-c",
   "displayName": "Write Legible C & Assembly",
-  "version": "2.1.0",
-  "description": "Strict machine-legibility and ABI-safety standards for writing, refactoring, and auditing C11 and Assembly (x86-64, AArch64, SIMD, embedded).",
+  "version": "3.0.0",
+  "description": "C11 and Assembly systems engineering superpower: 5 skills (C11, ASM/ABI, SIMD, Audit, Embedded), 2 agents (builder + read-only auditor), glob rules, and executable C/ASM/binary linters.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Audit this C module against the 18-section legible C11 standard and section-16 near-miss tests",
-    "Write an AVX2 or AArch64 NEON assembly kernel with a matching C11 reference oracle and ABI canary test",
-    "Review this C-to-Assembly FFI boundary for calling-convention, stack-alignment, and struct-offset bugs"
+    "Audit this C and Assembly module for UB, ABI clobbers, stack alignment, and section-16 near-misses",
+    "Build an AVX2 or AArch64 NEON kernel with a C11 reference oracle, runtime dispatch, and ABI canary test",
+    "Write a deterministic bare-metal Cortex-M or RISC-V ISR and MMIO driver following the embedded standard"
   ],
   "author": {
     "name": "CG-8663 (forked from 7etsuo)",
@@ -23,10 +23,14 @@
     "assembly",
     "x86-64",
     "aarch64",
+    "riscv",
+    "mips",
     "simd",
+    "avx2",
+    "neon",
     "embedded",
     "abi",
-    "legibility",
-    "refactor"
+    "audit",
+    "legibility"
   ]
 }

@@ -2,7 +2,7 @@
   "version": 1,
   "plugins": {
     "write-legible-c": {
-      "version": "2.1.0",
+      "version": "3.0.0",
       "components": {
         "skills": [
           {
@@ -11,13 +11,29 @@
           },
           {
             "name": "write-legible-asm",
-            "description": "Apply a strict machine-legibility, ABI-safety, and C-interoperability standard for Assembly code (x86-64, AArch64, SIMD AVX2/AVX-512/NEON, ARM32/Thumb-2, and embedded/ISR)."
+            "description": "Apply a strict machine-legibility, ABI-safety, and C-interoperability standard for Assembly code across x86-64, AArch64, ARM32/Thumb-2, RISC-V, MIPS32, and PIC24."
+          },
+          {
+            "name": "c-asm-simd",
+            "description": "Build and verify profile-justified AVX2/AVX-512/NEON SIMD kernels with C11 runtime dispatch and reference oracles."
+          },
+          {
+            "name": "c-asm-audit",
+            "description": "Adversarial C11, Assembly, ABI, UB, and binary security auditor with executable static/binary linters."
+          },
+          {
+            "name": "c-asm-embedded",
+            "description": "Deterministic bare-metal, microcontroller, MMIO, barrier, and ISR engineering for Cortex-M, RISC-V, and PIC24."
           }
         ],
         "agents": [
           {
             "name": "legible-c-asm",
-            "description": "Dedicated C11 and Assembly systems engineering agent enforcing strict machine-legibility, ABI safety, and C-to-Assembly interoperability."
+            "description": "Dedicated C11 and Assembly systems engineering agent enforcing strict machine-legibility and ABI safety."
+          },
+          {
+            "name": "c-asm-auditor",
+            "description": "Read-only adversarial reviewer and ABI/security auditor for C11, Assembly, and compiled binaries."
           }
         ]
       }

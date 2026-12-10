@@ -13,6 +13,7 @@ interoperability across all supported target architectures.
 | **AArch64 Darwin** (macOS / iOS Apple Silicon) | `x0–x7` | `v0–v7` | `x0–x1`, `v0–v3` | Same as AAPCS64 | **16B ALWAYS** | **`x18` RESERVED by OS — NEVER touch!** Symbols need leading `_`. Variadic args always passed on stack. |
 | **ARM32 AAPCS32** (Linux / Cortex-A / Cortex-M Thumb-2) | `r0–r3` | `s0–s15` / `d0–d7` (hard-float) | `r0–r1`, `s0–s3`/`d0–d1` | `r4–r11`, `sp`, `lr`, `d8–d15` (`s16–s31`) | 8B at public call boundary (4B internal) | `r12` (IP) scratch. Mark Thumb funcs `.thumb_func`; return via `bx lr` or `pop {..., pc}`. |
 | **RISC-V RV32/RV64** (Linux / ESP32-C3 / bare-metal) | `a0–a7` (`x10–x17`) | `fa0–fa7` (F/D ext) | `a0–a1`, `fa0–fa1` | `s0–s11` (`x8–x9, x18–x27`), `sp` (`x2`), `fs0–fs11` | **16B** (RV32I/RV64I; 4B on RV32E) | `ra` (`x1`) is caller-saved return addr (save in non-leaf); `gp` (`x3`) and `tp` (`x4`) are reserved — NEVER modify! `zero` (`x0`) hardwired 0. |
+| **MIPS32 O32** (Linux / embedded / QtSpim) | `$a0–$a3` | `$f12, $f14` | `$v0–$v1`, `$f0–$f1` | `$s0–$s7`, `$fp` (`$30`), `$sp` (`$29`), `$gp` (`$28`), `$f20–$f30` (even) | **8B** at public call boundary | Caller reserves 16B argument home space (`$a0–$a3`). `$at` (`$1`) assembler temp, `$k0–$k1` OS reserved — NEVER touch. Watch branch delay slots on classic MIPS! |
 | **PIC24 / dsPIC** (XC16 C ABI) | `W0–W7` | N/A (soft-FP in `W0–W7`) | `W0` (`W0:W1` 32b, `W0:W3` 64b) | `W8–W14`, `W15` (SP) | 2B (word aligned) | `W14` = frame pointer (`lnk`/`ulnk`), `W15` = stack pointer (grows UPWARD!). |
 
 ## 2. x86-64 pitfalls checklist
@@ -81,7 +82,22 @@ interoperability across all supported target architectures.
 - **Natural alignment for atomics**: Misaligned memory accesses are slow or
   trap on embedded cores (e.g., ESP32-C3) and are never atomic.
 
-## 6. C ↔ Assembly struct-offset & ABI verification pattern
+## 6. MIPS32 (O32) pitfalls checklist
+
+- **Reserved registers**: NEVER modify `$at` (`$1`, assembler temporary),
+  `$k0–$k1` (`$26–$27`, kernel/exception handlers), or `$gp` (`$28`, global
+  pointer); `$zero` (`$0`) is hardwired 0.
+- **Branch delay slot**: Classic MIPS executes the single instruction
+  immediately following a branch/jump (`beq`, `jal`, `jr $ra`) before taking
+  the jump. Under `.set noreorder`, place an explicit `nop` or verified safe
+  instruction in every delay slot.
+- **16-byte argument home area**: Under O32, callers MUST reserve at least 16
+  bytes on the stack for `$a0–$a3` before `jal` even when all arguments fit
+  in registers, and keep `$sp` 8-byte aligned.
+- **Procedure metadata**: Wrap procedures in `.ent fn` / `.end fn` and
+  `.frame` directives for GAS/ELF unwind metadata.
+
+## 7. C ↔ Assembly struct-offset & ABI verification pattern
 
 Always place compile-time offset assertions in the companion `.c` file:
 

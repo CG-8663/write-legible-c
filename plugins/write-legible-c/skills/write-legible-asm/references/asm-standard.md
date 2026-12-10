@@ -220,6 +220,10 @@ assembly returns the exact same status enum type and values.
   - **RISC-V (RV32I/RV64I)**: preserve `s0–s11`, `sp`, and `fs0–fs11`; save
     `ra` (`x1`) in non-leaf routines; **never modify `gp` (`x3`) or `tp`
     (`x4`)**; maintain 16-byte stack alignment (`4B` on RV32E).
+  - **MIPS32 (O32)**: preserve `$s0–$s7`, `$fp`, `$sp`, `$gp`, and even FP
+    `$f20–$f30`; save `$ra` in non-leaf routines; **never touch `$at` (`$1`)
+    or `$k0–$k1`**; account for classic branch delay slots and 16-byte caller
+    argument home space.
   - **PIC24**: preserve `W8–W14` and `W15` (SP); `W0–W7` are caller-saved.
 - Always state explicit operand widths on memory accesses (`dword ptr`,
   `qword ptr`, `ldrb`, `ldrh`, `ldr w0`, `ldr x0`). Never leave width
@@ -891,6 +895,9 @@ legibility principles, and established systems/assembly engineering texts:
 - Warren Gay, *RISC-V Assembly Language Programming Using ESP32-C3 and QEMU*
   (Apress). RV32I/RV64I register discipline (`a0–a7`, `s0–s11`, `gp`/`tp`
   reservation, 16-byte stack alignment) and embedded RISC-V C↔Assembly rules.
+- Ed Jorgensen, *MIPS Assembly Language Programming Using QtSpim* (UNLV).
+  MIPS32 O32 calling conventions (`$a0–$a3`, `$v0–$v1`, `$s0–$s7`, `$at`/`$k0–$k1`
+  reservation, `.ent`/`.end` framing, and branch delay-slot discipline).
 - Robert B. Reese, *Microcontrollers: From Assembly Language to C Using the
   PIC24 Family* (Cengage). Direct C↔Assembly correspondence, microcontroller
   calling conventions (`W0–W7` caller-saved, `W8–W14` callee-saved), ISR

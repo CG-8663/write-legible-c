@@ -1,27 +1,29 @@
-# write-legible-c (C11 + Assembly)
+# write-legible-c — C11 & Assembly Superpower Repo (v3.0.0)
 
-**Cross-harness agent & plugin** (Antigravity `agy` first, plus Claude Code,
-Grok Build, Codex, OpenCode, and Cursor) that enforces strict machine-legibility
-and ABI-safety standards when writing, refactoring, auditing, or debugging
-**C11** and **Assembly** (`x86-64`, `AArch64/ARM64`, `AVX2/AVX-512/NEON` SIMD,
-and `ARM32/Thumb-2/PIC24` embedded).
+**Cross-harness systems engineering agent, skill pack, executable linter suite,
+and verified C11↔Assembly template library** — built first for **Google
+Antigravity (`agy`)** and packaged for **Claude Code, Grok Build, OpenAI Codex,
+OpenCode, Cursor, and Windsurf**.
 
-Forked from [7etsuo/write-legible-c](https://github.com/7etsuo/write-legible-c),
-preserving the full 18-section C11 standard and extending it with:
+Forked from [7etsuo/write-legible-c](https://github.com/7etsuo/write-legible-c)
+and expanded with full Assembly, 7-ISA ABI safety, SIMD vectorization,
+adversarial auditing, embedded bare-metal patterns, executable static/binary
+linters, and hardware callee-saved register canary tests.
 
-- A dedicated **Antigravity custom agent** (`legible-c-asm`, usable via
-  `agy --agent legible-c-asm`, `/agents`, or `invoke_subagent`)
-- A companion **`/write-legible-asm` skill** with an 18-section normative
-  Assembly & C-ABI standard (`references/asm-standard.md`) and a multi-ISA
-  ABI quick reference (`references/abi-quickref.md`)
-- **Glob-scoped rules** (`rules/c-legibility.md` and `rules/asm-legibility.md`)
-  for automatic enforcement on `.c/.h` and `.s/.S/.asm/.inc` files
-- A **universal harness installer** (`install.sh`) and executable C11 +
-  Assembly skeleton verification harness (`tests/verify_skeletons.sh`)
+## Superpowers included
 
-## Install
+| Layer | Components |
+| :--- | :--- |
+| **2 Custom Agents** | `legible-c-asm` (builder/engineer) · `c-asm-auditor` (read-only adversarial UB/ABI/security reviewer) |
+| **5 Progressive Skills** | `/write-legible-c` · `/write-legible-asm` · `/c-asm-simd` · `/c-asm-audit` · `/c-asm-embedded` |
+| **7 Target ISAs / ABIs** | x86-64 SysV AMD64 · x86-64 Win64 · AArch64 (Linux & Apple Silicon Darwin) · ARM32/Thumb-2 · RISC-V (RV32/RV64) · MIPS32 O32 · PIC24 |
+| **2 Auto Glob Rules** | `c-legibility` (`**/*.c, **/*.h`) · `asm-legibility` (`**/*.s, **/*.S, **/*.asm, **/*.inc`) |
+| **3 Executable Linters** | `check_c_legibility.py` · `check_asm_legibility.py` · `check_binary_abi.sh` (NX stack, `vzeroupper`, `x18`, symbols) |
+| **Runnable Starter Kit** | `templates/c-asm-module/` — C11 oracle + `_Static_assert` ABI header + runtime dispatch + 2×-unrolled AVX2/NEON kernels + **hardware callee-saved ABI canary tests** |
 
-### Antigravity (`agy` — recommended)
+## Quickstart
+
+### Antigravity (`agy` — native plugin)
 
 ```bash
 git clone https://github.com/CG-8663/write-legible-c.git
@@ -29,119 +31,97 @@ cd write-legible-c
 ./install.sh agy
 ```
 
-Or install directly with `agy`:
+Launch either dedicated agent immediately:
 
 ```bash
-agy plugin validate --strict ./plugins/write-legible-c
-agy plugin install ./plugins/write-legible-c
-agy plugin enable write-legible-c
-```
-
-Use immediately:
-
-```bash
-# Launch a dedicated C11 + Assembly engineering session
+# Build & refactor C11 + Assembly
 agy --agent legible-c-asm
 
-# Or list available agents & skills
-agy agents
+# Read-only adversarial ABI, UB & binary audit
+agy --agent c-asm-auditor
 ```
 
-Inside any `agy` session:
-- Switch to the custom agent via `/agents` → **legible-c-asm**
-- Invoke skills explicitly via `/write-legible-c` or `/write-legible-asm`
-- Glob rules activate automatically whenever `.c`, `.h`, `.s`, `.S`, `.asm`, or
-  `.inc` files enter context
+Inside any `agy` session, invoke `/write-legible-c`, `/write-legible-asm`,
+`/c-asm-simd`, `/c-asm-audit`, or `/c-asm-embedded`, or switch agents via
+`/agents`.
 
-### Other harnesses
+### Every other AI harness
 
 ```bash
-./install.sh claude             # ~/.claude/skills + ~/.claude/agents
-./install.sh codex              # ~/.codex/skills + ~/.agents/skills
-./install.sh opencode           # ~/.config/opencode/skills + agent
-./install.sh grok               # Grok Build marketplace + plugin
-./install.sh cursor /path/repo  # .cursor/rules/*.mdc + .agents/skills
-./install.sh project /path/repo # Universal .agents/{skills,agents,rules}
-./install.sh all-local          # Auto-detect and install for local harnesses
+./install.sh claude               # ~/.claude/{skills,agents}
+./install.sh codex                # ~/.codex/skills + ~/.agents/skills
+./install.sh opencode             # ~/.config/opencode/{skills,agent}
+./install.sh grok                 # Grok Build marketplace + plugin
+./install.sh cursor /path/repo    # .cursor/rules/*.mdc + 5 skills
+./install.sh windsurf /path/repo  # .windsurf/rules + universal .agents/
+./install.sh project /path/repo   # Universal .agents/{skills,agents,rules,scripts}
+./install.sh all-local            # Auto-detect and install for all local harnesses
 ```
 
-Pass `--dry-run` before any target to inspect actions first.
+Pass `--dry-run` before any target to preview changes first.
 
-## What you get
+## Repository layout
 
 ```text
-plugins/write-legible-c/
-├── plugin.json                              # Antigravity + Grok manifest
-├── .claude-plugin/plugin.json               # Claude Code manifest
-├── README.md                                # Plugin card documentation
-├── assets/logo.svg                          # 128x128 light/dark icon
-├── agents/
-│   └── legible-c-asm.md                     # Custom agy mainAgent + subagent
-├── rules/
-│   ├── c-legibility.md                      # Glob: **/*.c, **/*.h
-│   └── asm-legibility.md                    # Glob: **/*.s, **/*.S, **/*.asm, **/*.inc
-└── skills/
-    ├── write-legible-c/
-    │   ├── SKILL.md                         # Strict C11 skill
-    │   └── references/c-standard.md         # 18-section C11 standard (7etsuo)
-    └── write-legible-asm/
-        ├── SKILL.md                         # Strict Assembly + C-ABI skill
-        └── references/
-            ├── asm-standard.md              # 18-section Assembly standard
-            └── abi-quickref.md              # SysV/Win64/AAPCS64/ARM32/PIC24 tables
+write-legible-c/
+├── AGENTS.md
+├── install.sh
+├── .github/workflows/ci.yml                 # Matrix CI: Ubuntu x86-64 + macOS ARM64
+├── .claude-plugin/ & .grok-plugin/          # Cross-harness catalogs
+├── plugins/write-legible-c/                 # Native Antigravity plugin root
+│   ├── plugin.json
+│   ├── README.md
+│   ├── assets/logo.svg
+│   ├── agents/
+│   │   ├── legible-c-asm.md                 # Primary builder + subagent
+│   │   └── c-asm-auditor.md                 # Read-only auditor + subagent
+│   ├── rules/
+│   │   ├── c-legibility.md                  # **/*.c, **/*.h
+│   │   └── asm-legibility.md                # **/*.s, **/*.S, **/*.asm, **/*.inc
+│   ├── scripts/
+│   │   ├── check_c_legibility.py            # Static C11 rule checker
+│   │   ├── check_asm_legibility.py          # Static ASM + ABI hazard checker
+│   │   └── check_binary_abi.sh              # ELF/Mach-O NX stack, vzeroupper, x18
+│   └── skills/
+│       ├── write-legible-c/                 # 18-section C11 standard (7etsuo)
+│       ├── write-legible-asm/               # 18-section ASM standard + 7-ISA ABI quickref
+│       ├── c-asm-simd/                      # AVX2/AVX-512/NEON + runtime dispatch playbook
+│       ├── c-asm-audit/                     # Adversarial UB/ABI/sanitizer checklist
+│       └── c-asm-embedded/                  # Cortex-M/RISC-V/PIC24 MMIO/ISR/barrier guide
+├── templates/c-asm-module/                  # Copy-ready verified C11 + AVX2/NEON + ABI canary kit
+└── tests/verify_skeletons.sh                # Skeleton, cross-arch asm & linter self-tests
 ```
 
-## Standard highlights
-
-### C11 (`write-legible-c`)
-- Fixed file layout and greppable module prefixes
-- Status enums, boundary validation, `MODULE_TRY` only on non-acquiring paths
-- Orchestrator / leaf / adapter function altitudes, cognitive complexity budget
-- Named constants, fixed-width types, `const`, designated initializers
-- Bounded loops, no recursion, early returns, >=2 asserts/function floor
-- Section-16 near-miss diagnosis before accepting "already clean" C
-
-### Assembly & C-ABI (`write-legible-asm`)
-- C11 first, Assembly earned; every computational kernel pairs with a pure-C11
-  `*_ref` reference oracle and ABI callee-saved canary test
-- Shared C/`.S` headers (`#ifndef __ASSEMBLER__`) + `_Static_assert(offsetof(...))`
-  so status codes and struct offsets never drift
-- Mandatory procedure contract blocks (C signature, ISA/ABI, inputs, outputs,
-  clobbered, preserved, stack/alignment), <=4 C-callable parameters, <=60
-  instructions per routine
-- Scoped local labels (`.L<fn>_...` / `.<label>`), single entry point, bounded
-  loops, unified epilogue after prologue
-- First-class ABI rigor:
-  - **x86-64**: System V AMD64 & Windows x64 (`xmm6–15` + 32B shadow space),
-    `vzeroupper` after AVX/AVX2/AVX-512, unaligned & odd-tail SIMD safety
-  - **AArch64**: AAPCS64 Linux & Apple Silicon Darwin (`SP` 16B hardware
-    alignment, `d8–d15` preservation, `x18` forbidden on Darwin/Win64, NEON
-    lane notation, `SYM()` Mach-O underscore macro)
-  - **Embedded**: ARM32/Thumb-2 (`.thumb_func`, `bx lr`, literal pools), PIC24
-    (`W0–W7`/`W8–W14`, upward stack), ISRs, and explicit memory barriers
-- DWARF `.cfi_*` directives, `.type`/`.size`, and ELF `.note.GNU-stack` (NX)
-
-## Validate & test (maintainers)
+## Validate & test locally
 
 ```bash
-agy plugin validate --strict ./plugins/write-legible-c
+# Strict plugin manifest + skeleton compile/assemble + linter self-tests
 ./tests/verify_skeletons.sh
+
+# Full starter template: debug, release (-O2 -DNDEBUG), ASan+UBSan, C/ASM/binary linters
+make -C templates/c-asm-module test sanitize lint clean
 ```
 
 ## Provenance
 
 Upstream C11 standard by [7etsuo/write-legible-c](https://github.com/7etsuo/write-legible-c).
-Assembly & C-ABI standard synthesized from official ABI specifications (System V
-AMD64 psABI, Microsoft x64, AAPCS64/Darwin, AAPCS32, Intel SDM, Arm ARM) and
-systems engineering literature including Kusswurm (*Modern Parallel Programming
-with C++ and Assembly Language*), Hyde (*The Art of 64-Bit Assembly, Vol. 1*),
-Duntemann (*x64 Assembly Language Step-by-Step*), Smith (*Programming with
-64-Bit ARM Assembly Language* & *Raspberry Pi Assembly Language Programming*),
-Hohl & Hinds (*ARM Assembly Language Fundamentals and Techniques*), Reese
+Assembly, ABI, SIMD, compiler, embedded, and security rules synthesized from
+official ISA/ABI specs (System V AMD64 psABI, Microsoft x64, AAPCS64/Darwin,
+AAPCS32, RISC-V ELF psABI, MIPS O32, Intel SDM, Arm ARM) and systems literature:
+Kusswurm (*Modern Parallel Programming with C++ and Assembly Language*; *Modern
+X86 Assembly Language Programming, 3e*), Hyde (*The Art of 64-Bit Assembly,
+Vol. 1*), Duntemann (*x64 Assembly Language Step-by-Step*), Seyfarth
+(*Introduction to 64 Bit Assembly Language Programming for Linux and OS X*),
+Smith (*Programming with 64-Bit ARM Assembly Language*; *Raspberry Pi Assembly
+Language Programming*), Hohl & Hinds (*ARM Assembly Language Fundamentals and
+Techniques, 2e*), Gay (*RISC-V Assembly Language Programming Using ESP32-C3 and
+QEMU*), Jorgensen (*MIPS Assembly Language Programming Using QtSpim*), Reese
 (*Microcontrollers: From Assembly Language to C Using the PIC24 Family*),
-Detmer (*Introduction to 80x86 Assembly Language*), Kernighan & Ritchie (*The C
-Programming Language, 2nd Ed.*), Prinz & Crawford (*C in a Nutshell*), and
-Erickson (*Hacking: The Art of Exploitation, 2nd Ed.*).
+Detmer (*Introduction to 80x86 Assembly Language*), Yurichev (*Reverse
+Engineering for Beginners*), Appel (*Modern Compiler Implementation in C*),
+Erickson (*Hacking: The Art of Exploitation, 2e*), Kernighan & Ritchie (*The C
+Programming Language, 2e*), Seacord (*Effective C, 2e*), Gustedt (*Modern C,
+3e*), and Prinz & Crawford (*C in a Nutshell*).
 
 ## License
 

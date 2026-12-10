@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Repository guidance for maintaining the `write-legible-c` C11 + Assembly
-cross-harness plugin.
+superpower repository (v3.0.0).
 
 ## Commands
 
@@ -9,31 +9,34 @@ cross-harness plugin.
   `agy plugin validate --strict ./plugins/write-legible-c`
 - Install locally into Antigravity:
   `./install.sh agy`
-- Dry-run any harness installer:
-  `./install.sh --dry-run <agy|claude|grok|codex|opencode|project>`
-- Run native skeleton + ABI verification tests:
+- Run full skeleton + linter self-test suite:
   `./tests/verify_skeletons.sh`
+- Build, test (debug + release), sanitize (ASan/UBSan), and lint starter template:
+  `make -C templates/c-asm-module test sanitize lint clean`
+- Dry-run any cross-harness installer:
+  `./install.sh --dry-run <agy|claude|grok|codex|opencode|cursor|windsurf|project|all-local>`
 
 ## Boundaries
 
-- Keep `plugins/write-legible-c/plugin.json` compliant with Antigravity's
-  strict JSON schema (`https://antigravity.google/schemas/v1/plugin.json`) AND
-  compatible with Grok Build. Do not add unknown top-level keys.
-- Preserve upstream `references/c-standard.md` verbatim unless deliberately
-  updating a rule with provenance; keep Assembly rules in
-  `skills/write-legible-asm/references/`.
-- Keep `rules/*.md` `globs` frontmatter as a comma-separated string
-  (`"**/*.c, **/*.h"`), never a YAML list (Antigravity validator requirement).
+- Keep `plugins/write-legible-c/plugin.json` strictly valid against
+  `https://antigravity.google/schemas/v1/plugin.json` and compatible with Grok Build.
+- Preserve upstream `skills/write-legible-c/references/c-standard.md` verbatim.
+- Keep `rules/*.md` `globs` frontmatter as a comma-separated string, never a YAML array.
 - Keep `SKILL.md` frontmatter `name` identical to its parent directory name.
-- Any code skeleton added to `c-standard.md` or `asm-standard.md` must compile
-  or assemble cleanly under strict warnings (`-Wall -Wextra -Werror`).
+- Every script in `plugins/write-legible-c/scripts/` must stay executable (`0755`)
+  and zero-dependency (Python 3 stdlib or POSIX bash).
+- Every code skeleton in `asm-standard.md` and `templates/c-asm-module/` must
+  compile/assemble cleanly under `-Wall -Wextra -Werror` and pass the linters.
 
-## Conventions
+## Architecture Map
 
-| Surface | Source of truth |
+| Component | Source of truth |
 | :--- | :--- |
+| Primary builder agent | `plugins/write-legible-c/agents/legible-c-asm.md` |
+| Read-only auditor agent | `plugins/write-legible-c/agents/c-asm-auditor.md` |
 | C11 standard | `plugins/write-legible-c/skills/write-legible-c/references/c-standard.md` |
-| Assembly & C-ABI standard | `plugins/write-legible-c/skills/write-legible-asm/references/asm-standard.md` |
-| ISA / ABI register tables | `plugins/write-legible-c/skills/write-legible-asm/references/abi-quickref.md` |
-| Antigravity custom agent | `plugins/write-legible-c/agents/legible-c-asm.md` |
-| Cross-harness installer | `install.sh` |
+| Assembly & 7-ISA ABI standard | `plugins/write-legible-c/skills/write-legible-asm/references/` |
+| SIMD / Audit / Embedded skills | `plugins/write-legible-c/skills/c-asm-{simd,audit,embedded}/` |
+| Static & binary linters | `plugins/write-legible-c/scripts/` |
+| Runnable C11+ASM+ABI-canary starter | `templates/c-asm-module/` |
+| Cross-harness installer & CI | `install.sh`, `.github/workflows/ci.yml` |

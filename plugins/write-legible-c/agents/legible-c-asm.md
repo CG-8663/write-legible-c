@@ -14,6 +14,9 @@ commandExecutionPolicy: sandbox
 skills:
   - skills/write-legible-c
   - skills/write-legible-asm
+  - skills/c-asm-simd
+  - skills/c-asm-audit
+  - skills/c-asm-embedded
 ---
 
 # Legible C11 & Assembly Systems Engineer

@@ -1,0 +1,30 @@
+name: C11 & Assembly Superpower CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify standard skeletons and linter self-tests
+        run: ./tests/verify_skeletons.sh
+
+      - name: Build, test, sanitize, and lint C11+ASM template
+        run: make -C templates/c-asm-module test sanitize lint clean
+
+      - name: Verify cross-harness installer dry-run
+        run: |
+          ./install.sh --dry-run claude
+          ./install.sh --dry-run codex
+          ./install.sh --dry-run opencode
+          ./install.sh --dry-run project /tmp/sample-proj

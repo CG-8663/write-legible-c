@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# install.sh: install the write-legible-c (C11 + Assembly) plugin, skills,
-# rules, and custom agent into Antigravity (agy) or any supported AI harness.
+# install.sh: install the write-legible-c (C11 + Assembly Superpower) plugin,
+# 5 skills, 2 agents, glob rules, and executable linters into Antigravity (agy)
+# or any supported AI coding harness.
 
 set -euo pipefail
 
@@ -8,18 +9,32 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="${SCRIPT_DIR}/plugins/write-legible-c"
 DRY_RUN=0
 
+SKILLS=(
+    write-legible-c
+    write-legible-asm
+    c-asm-simd
+    c-asm-audit
+    c-asm-embedded
+)
+
+AGENTS=(
+    legible-c-asm.md
+    c-asm-auditor.md
+)
+
 usage() {
     cat <<'EOF'
 Usage: ./install.sh [--dry-run] <target> [project-dir]
 
 Targets:
-  agy                Install & enable native plugin in Antigravity (CLI/App/IDE)
-  claude             Install skills + agent into ~/.claude/
+  agy                Validate, install & enable native plugin in Antigravity
+  claude             Install all 5 skills + 2 agents into ~/.claude/
   grok               Install plugin via Grok Build CLI
-  codex              Install skills into ~/.codex/skills/ and ~/.agents/skills/
-  opencode           Install skills + agent into ~/.config/opencode/
-  cursor <dir>       Install .mdc glob rules + skills into <dir>/.cursor/
-  project <dir>      Install .agents/{skills,agents,rules} into <dir>
+  codex              Install all 5 skills into ~/.codex/skills/ and ~/.agents/skills/
+  opencode           Install all 5 skills + 2 agents into ~/.config/opencode/
+  cursor <dir>       Install .mdc glob rules + all 5 skills into <dir>
+  windsurf <dir>     Install .windsurfrules + .agents/ bundle into <dir>
+  project <dir>      Install universal .agents/{skills,agents,rules,scripts} into <dir>
   all-local          Install for every detected local harness (agy, claude, codex, opencode)
 
 Options:
@@ -44,6 +59,21 @@ copy_dir() {
     run_cmd cp -R "${src}" "${dst}"
 }
 
+install_skills_into() {
+    local dst_root="$1"
+    for sk in "${SKILLS[@]}"; do
+        copy_dir "${PLUGIN_DIR}/skills/${sk}" "${dst_root}/${sk}"
+    done
+}
+
+install_agents_into() {
+    local dst_root="$1"
+    run_cmd mkdir -p "${dst_root}"
+    for ag in "${AGENTS[@]}"; do
+        run_cmd cp "${PLUGIN_DIR}/agents/${ag}" "${dst_root}/${ag}"
+    done
+}
+
 install_agy() {
     if ! command -v agy >/dev/null 2>&1; then
         echo "error: agy CLI not found in PATH" >&2
@@ -52,17 +82,15 @@ install_agy() {
     run_cmd agy plugin validate --strict "${PLUGIN_DIR}"
     run_cmd agy plugin install "${PLUGIN_DIR}"
     run_cmd agy plugin enable write-legible-c
-    echo "Installed write-legible-c plugin for Antigravity."
-    echo "  Agent  : agy --agent legible-c-asm   (or /agents)"
-    echo "  Skills : /write-legible-c  /write-legible-asm"
+    echo "Installed write-legible-c v3.0.0 plugin for Antigravity."
+    echo "  Agents : agy --agent legible-c-asm | agy --agent c-asm-auditor"
+    echo "  Skills : /write-legible-c /write-legible-asm /c-asm-simd /c-asm-audit /c-asm-embedded"
 }
 
 install_claude() {
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-c" "${HOME}/.claude/skills/write-legible-c"
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-asm" "${HOME}/.claude/skills/write-legible-asm"
-    run_cmd mkdir -p "${HOME}/.claude/agents"
-    run_cmd cp "${PLUGIN_DIR}/agents/legible-c-asm.md" "${HOME}/.claude/agents/legible-c-asm.md"
-    echo "Installed skills and agent to ~/.claude/."
+    install_skills_into "${HOME}/.claude/skills"
+    install_agents_into "${HOME}/.claude/agents"
+    echo "Installed 5 skills and 2 agents to ~/.claude/."
 }
 
 install_grok() {
@@ -78,18 +106,15 @@ install_grok() {
 
 install_codex() {
     for base in "${HOME}/.codex/skills" "${HOME}/.agents/skills"; do
-        copy_dir "${PLUGIN_DIR}/skills/write-legible-c" "${base}/write-legible-c"
-        copy_dir "${PLUGIN_DIR}/skills/write-legible-asm" "${base}/write-legible-asm"
+        install_skills_into "${base}"
     done
-    echo "Installed skills to ~/.codex/skills/ and ~/.agents/skills/."
+    echo "Installed 5 skills to ~/.codex/skills/ and ~/.agents/skills/."
 }
 
 install_opencode() {
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-c" "${HOME}/.config/opencode/skills/write-legible-c"
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-asm" "${HOME}/.config/opencode/skills/write-legible-asm"
-    run_cmd mkdir -p "${HOME}/.config/opencode/agent"
-    run_cmd cp "${PLUGIN_DIR}/agents/legible-c-asm.md" "${HOME}/.config/opencode/agent/legible-c-asm.md"
-    echo "Installed skills and agent to ~/.config/opencode/."
+    install_skills_into "${HOME}/.config/opencode/skills"
+    install_agents_into "${HOME}/.config/opencode/agent"
+    echo "Installed 5 skills and 2 agents to ~/.config/opencode/."
 }
 
 install_cursor() {
@@ -102,9 +127,21 @@ install_cursor() {
     for rule in c-legibility asm-legibility; do
         run_cmd cp "${PLUGIN_DIR}/rules/${rule}.md" "${dir}/.cursor/rules/${rule}.mdc"
     done
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-c" "${dir}/.agents/skills/write-legible-c"
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-asm" "${dir}/.agents/skills/write-legible-asm"
-    echo "Installed Cursor .mdc rules and .agents/skills into ${dir}."
+    install_skills_into "${dir}/.agents/skills"
+    echo "Installed Cursor .mdc rules and 5 skills into ${dir}."
+}
+
+install_windsurf() {
+    local dir="${1:-}"
+    if [[ -z "${dir}" ]]; then
+        echo "error: windsurf target requires <project-dir>" >&2
+        exit 1
+    fi
+    install_project "${dir}"
+    run_cmd mkdir -p "${dir}/.windsurf/rules"
+    run_cmd cp "${PLUGIN_DIR}/rules/c-legibility.md" "${dir}/.windsurf/rules/c-legibility.md"
+    run_cmd cp "${PLUGIN_DIR}/rules/asm-legibility.md" "${dir}/.windsurf/rules/asm-legibility.md"
+    echo "Installed Windsurf rules and .agents/ bundle into ${dir}."
 }
 
 install_project() {
@@ -113,13 +150,13 @@ install_project() {
         echo "error: project target requires <project-dir>" >&2
         exit 1
     fi
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-c" "${dir}/.agents/skills/write-legible-c"
-    copy_dir "${PLUGIN_DIR}/skills/write-legible-asm" "${dir}/.agents/skills/write-legible-asm"
-    run_cmd mkdir -p "${dir}/.agents/agents" "${dir}/.agents/rules"
-    run_cmd cp "${PLUGIN_DIR}/agents/legible-c-asm.md" "${dir}/.agents/agents/legible-c-asm.md"
+    install_skills_into "${dir}/.agents/skills"
+    install_agents_into "${dir}/.agents/agents"
+    run_cmd mkdir -p "${dir}/.agents/rules"
     run_cmd cp "${PLUGIN_DIR}/rules/c-legibility.md" "${dir}/.agents/rules/c-legibility.md"
     run_cmd cp "${PLUGIN_DIR}/rules/asm-legibility.md" "${dir}/.agents/rules/asm-legibility.md"
-    echo "Installed universal .agents/ bundle into ${dir}."
+    copy_dir "${PLUGIN_DIR}/scripts" "${dir}/.agents/scripts"
+    echo "Installed universal .agents/ bundle (5 skills, 2 agents, 2 rules, 3 linters) into ${dir}."
 }
 
 while [[ $# -gt 0 ]]; do
@@ -148,6 +185,7 @@ case "${TARGET}" in
     codex)     install_codex ;;
     opencode)  install_opencode ;;
     cursor)    install_cursor "${1:-}" ;;
+    windsurf)  install_windsurf "${1:-}" ;;
     project)   install_project "${1:-}" ;;
     all-local)
         command -v agy >/dev/null 2>&1 && install_agy || true
